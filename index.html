@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Kalkulator Kalkulus</title>
+
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12/lib/browser/math.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#ffd6e7,#fff0f7);
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+}
+
+.card{
+    background:white;
+    border-radius:25px;
+    padding:25px;
+    border:3px solid #ffc7df;
+    box-shadow:0 10px 25px rgba(255,105,180,.2);
+}
+
+.decor{
+    text-align:center;
+    font-size:30px;
+    margin-bottom:10px;
+}
+
+h1{
+    text-align:center;
+    color:#ff4f9a;
+    margin-bottom:20px;
+}
+
+label{
+    display:block;
+    margin-top:12px;
+    margin-bottom:5px;
+    color:#d14b8f;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border-radius:12px;
+    border:2px solid #ffc8e1;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    margin-top:10px;
+    padding:13px;
+    border:none;
+    border-radius:15px;
+    background:#ff69b4;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+.result{
+    margin-top:20px;
+    padding:15px;
+    border-radius:15px;
+    background:#fff3f9;
+    border:2px dashed #ff9bc9;
+    color:#c21875;
+    font-weight:bold;
+    min-height:70px;
+}
+
+.chart-box{
+    margin-top:20px;
+}
+
+.footer{
+    text-align:center;
+    margin-top:15px;
+    color:#d14b8f;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="card">
+
+<div class="decor">🎀 🌸 🌻 🌸 🎀</div>
+
+<h1>Kalkulator Kalkulus</h1>
+
+<label>Masukkan Fungsi f(x)</label>
+<input
+type="text"
+id="fungsi"
+placeholder="Contoh: x^2 + 2*x + 1">
+
+<label>Nilai x</label>
+<input
+type="number"
+id="x"
+value="2">
+
+<button onclick="hitungNilai()">🌸 Hitung Nilai Fungsi</button>
+<button onclick="hitungLimit()">🎀 Hitung Limit</button>
+<button onclick="hitungTurunan()">🌷 Hitung Turunan</button>
+
+<label>Batas Integral (a)</label>
+<input type="number" id="a" value="0">
+
+<label>Batas Integral (b)</label>
+<input type="number" id="b" value="2">
+
+<button onclick="hitungIntegral()">🌻 Hitung Integral</button>
+
+<button onclick="gambarGrafik()">📈 Tampilkan Grafik</button>
+
+<div id="hasil" class="result">
+🌸 Hasil akan muncul di sini 🌸
+</div>
+
+<div class="chart-box">
+<canvas id="grafik"></canvas>
+</div>
+
+<div class="footer">
+🎀 🌸 🌻 🌸 🎀
+</div>
+
+</div>
+</div>
+
+<script>
+
+let chart = null;
+
+function getFunction(){
+
+    const expr =
+    document.getElementById("fungsi").value.trim();
+
+    if(expr === ""){
+        throw new Error("Masukkan fungsi terlebih dahulu.");
+    }
+
+    try{
+
+        const compiled =
+        math.compile(expr);
+
+        return function(x){
+
+            const hasil =
+            compiled.evaluate({x:x});
+
+            if(!isFinite(hasil)){
+                throw new Error();
+            }
+
+            return hasil;
+        };
+
+    }catch{
+        throw new Error(
+        "Fungsi tidak valid. Contoh: x^2+2*x+1");
+    }
+}
+
+function tampil(teks){
+    document.getElementById("hasil").innerHTML = teks;
+}
+
+function hitungNilai(){
+
+    try{
+
+        const x =
+        parseFloat(document.getElementById("x").value);
+
+        const f = getFunction();
+
+        tampil(
+        "🌸 Nilai fungsi f(" +
+        x +
+        ") = " +
+        f(x));
+
+    }catch(err){
+
+        tampil("⚠️ " + err.message);
+    }
+}
+
+function hitungLimit(){
+
+    try{
+
+        const x =
+        parseFloat(document.getElementById("x").value);
+
+        const h = 0.000001;
+
+        const f = getFunction();
+
+        const hasil =
+        (f(x+h)+f(x-h))/2;
+
+        tampil(
+        "🎀 Limit saat x → " +
+        x +
+        " ≈ " +
+        hasil);
+
+    }catch(err){
+
+        tampil("⚠️ " + err.message);
+    }
+}
+
+function hitungTurunan(){
+
+    try{
+
+        const x =
+        parseFloat(document.getElementById("x").value);
+
+        const h = 0.000001;
+
+        const f = getFunction();
+
+        const hasil =
+        (f(x+h)-f(x-h))/(2*h);
+
+        tampil(
+        "🌷 Turunan f'(" +
+        x +
+        ") ≈ " +
+        hasil);
+
+    }catch(err){
+
+        tampil("⚠️ " + err.message);
+    }
+}
+
+function hitungIntegral(){
+
+    try{
+
+        const a =
+        parseFloat(document.getElementById("a").value);
+
+        const b =
+        parseFloat(document.getElementById("b").value);
+
+        if(a >= b){
+            throw new Error(
+            "Batas atas harus lebih besar dari batas bawah.");
+        }
+
+        const f = getFunction();
+
+        const n = 1000;
+
+        const h = (b-a)/n;
+
+        let total = 0;
+
+        for(let i=0;i<n;i++){
+
+            let x1 = a + i*h;
+            let x2 = x1 + h;
+
+            total +=
+            ((f(x1)+f(x2))*h)/2;
+        }
+
+        tampil(
+        "🌻 Integral dari " +
+        a +
+        " sampai " +
+        b +
+        " ≈ " +
+        total.toFixed(6));
+
+    }catch(err){
+
+        tampil("⚠️ " + err.message);
+    }
+}
+
+function gambarGrafik(){
+
+    try{
+
+        const f = getFunction();
+
+        let dataX = [];
+        let dataY = [];
+
+        for(let x=-10;x<=10;x+=0.5){
+
+            dataX.push(x);
+            dataY.push(f(x));
+        }
+
+        if(chart){
+            chart.destroy();
+        }
+
+        chart = new Chart(
+        document.getElementById("grafik"),
+        {
+            type:'line',
+            data:{
+                labels:dataX,
+                datasets:[{
+                    label:'Grafik Fungsi',
+                    data:dataY,
+                    borderWidth:2,
+                    fill:false
+                }]
+            },
+            options:{
+                responsive:true
+            }
+        });
+
+        tampil("📈 Grafik berhasil ditampilkan.");
+
+    }catch(err){
+
+        tampil("⚠️ " + err.message);
+    }
+}
+
+</script>
+
+</body>
+</html>
